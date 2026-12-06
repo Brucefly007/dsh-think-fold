@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Think tag folding",
-    "description": "Renders literal <thinking>, <final_summary>, <assessment>, <analysis> and <summary> blocks in assistant replies as collapsed disclosures. Click a row to expand or collapse it; closing it again keeps the transcript compact. Applies to the Chat view only, works on existing Sessions, and never rewrites Session data."
+    "description": "Renders literal <thinking>, <thoughts>, <final_summary>, <assessment>, <analysis> and <summary> blocks in assistant replies as collapsed disclosures. Click a row to expand or collapse it; closing it again keeps the transcript compact. Applies to the Chat view only, works on existing Sessions, and never rewrites Session data."
   }
 }

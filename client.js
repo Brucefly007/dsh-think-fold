@@ -18,7 +18,7 @@ window.__ModuleLoader__.load({
     const NS = 'thinkFold'
 
     /** Tag names treated as foldable model scratch content. */
-    const TAG_SOURCE = '(?:thinking|think|final[_-]summary(?:[_-]think)?|assessment|analysis|summary)'
+    const TAG_SOURCE = '(?:thinking|thoughts?|think|final[_-]summary(?:[_-]think)?|assessment|analysis|summary)'
 
     /** Copy shown by MarkdownText for code blocks and footnotes. */
     function markdownLabels(t) {
@@ -228,7 +228,7 @@ window.__ModuleLoader__.load({
     }
 
     function labelFor(tag, t) {
-      if (tag === 'think' || tag === 'thinking') return t('think')
+      if (tag === 'think' || tag === 'thinking' || tag === 'thought' || tag === 'thoughts') return t('think')
       if (tag.indexOf('final') === 0) return t('final_summary')
       if (tag === 'assessment') return t('assessment')
       if (tag === 'analysis') return t('analysis')
