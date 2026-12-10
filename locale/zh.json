@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Think 标签折叠",
-    "description": "把助手回复中以纯文本漏出的 <thinking>、<thoughts>、<final_summary>、<assessment>、<analysis>、<summary> 标签块折叠为可展开行，点击行即可展开或收起；收起后对话更紧凑。仅作用于“对话”视图，对已有会话同样生效，不会改动会话数据。"
+    "description": "把助手回复中以纯文本漏出的 <thinking>、<thoughts>、<final_summary>、<assessment> 标签块折叠为可展开行；<analysis> 和 <summary> 不折叠，只去掉外层标签，内容作为结果正文保留。点击折叠行即可展开或收起，收起后对话更紧凑。仅作用于“对话”视图，对已有会话同样生效，不会改动会话数据。"
   }
 }

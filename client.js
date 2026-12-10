@@ -18,7 +18,7 @@ window.__ModuleLoader__.load({
     const NS = 'thinkFold'
 
     /** Tag names treated as foldable model scratch content. */
-    const TAG_SOURCE = '(?:thinking|thoughts?|think|final[_-]summary(?:[_-]think)?|assessment|analysis|summary)'
+    const TAG_SOURCE = '(?:thinking|thoughts?|think|final[_-]summary(?:[_-]think)?|assessment)'
 
     /** Copy shown by MarkdownText for code blocks and footnotes. */
     function markdownLabels(t) {
@@ -36,7 +36,6 @@ window.__ModuleLoader__.load({
       think: 'Think',
       final_summary: 'Final summary',
       assessment: 'Assessment',
-      analysis: 'Analysis',
       summary: 'Summary',
       stopped: 'Stopped',
       copy: 'Copy',
@@ -51,7 +50,6 @@ window.__ModuleLoader__.load({
       think: '思考',
       final_summary: '最终总结',
       assessment: '评估',
-      analysis: '分析',
       summary: '总结',
       stopped: '已停止',
       copy: '复制',
@@ -124,13 +122,29 @@ window.__ModuleLoader__.load({
       return ranges.find(range => index >= range.start && index < range.end)
     }
 
+    /** Remove result wrappers but keep their bodies visible. */
+    function stripResultTags(text) {
+      const ranges = codeRanges(text)
+      const pattern = /<\/?(analysis|summary)(?=[\s>])[^>]*>/gi
+      let output = ''
+      let position = 0
+      let match
+      while ((match = pattern.exec(text)) !== null) {
+        if (insideRange(ranges, match.index) !== undefined) continue
+        output += text.slice(position, match.index)
+        position = match.index + match[0].length
+      }
+      return output + text.slice(position)
+    }
+
     /**
      * Split one text block into normal text and tag-bound fragments while
      * carrying an open-tag state across the assistant message's text blocks.
      */
     function splitText(text, state) {
+      const source = state.tag === null ? stripResultTags(text) : text
       const segments = []
-      const ranges = codeRanges(text)
+      const ranges = codeRanges(source)
       let position = 0
       let openTag = state.tag
 
@@ -144,16 +158,16 @@ window.__ModuleLoader__.load({
         segments.push({ kind, tag, text: value })
       }
 
-      while (position < text.length) {
+      while (position < source.length) {
         if (openTag !== null) {
           const close = closePattern(openTag)
           close.lastIndex = position
-          const match = close.exec(text)
+          const match = close.exec(source)
           if (match === null) {
-            push('think', openTag, text.slice(position))
+            push('think', openTag, source.slice(position))
             return { segments, state: { tag: openTag } }
           }
-          push('think', openTag, text.slice(position, match.index))
+          push('think', openTag, source.slice(position, match.index))
           position = match.index + match[0].length
           openTag = null
           continue
@@ -161,35 +175,35 @@ window.__ModuleLoader__.load({
 
         const protectedRange = insideRange(ranges, position)
         if (protectedRange !== undefined) {
-          push('text', null, text.slice(position, protectedRange.end))
+          push('text', null, source.slice(position, protectedRange.end))
           position = protectedRange.end
           continue
         }
 
         const opening = openingPattern()
         opening.lastIndex = position
-        let match = opening.exec(text)
+        let match = opening.exec(source)
         if (match === null) {
-          push('text', null, text.slice(position))
+          push('text', null, source.slice(position))
           break
         }
         const skipped = insideRange(ranges, match.index)
         if (skipped !== undefined) {
-          push('text', null, text.slice(position, skipped.end))
+          push('text', null, source.slice(position, skipped.end))
           position = skipped.end
           continue
         }
 
         const markupStart = match.index + match[1].length + match[2].length
-        if (markupStart > position) push('text', null, text.slice(position, markupStart))
+        if (markupStart > position) push('text', null, source.slice(position, markupStart))
         openTag = match[3].toLowerCase()
 
         let contentStart = match.index + match[0].length
-        if (text[contentStart] === '>') {
+        if (source[contentStart] === '>') {
           contentStart += 1
-        } else if (contentStart < text.length && /[\s]/.test(text[contentStart])) {
-          const closeBracket = text.indexOf('>', contentStart)
-          const newline = text.indexOf('\n', contentStart)
+        } else if (contentStart < source.length && /[\s]/.test(source[contentStart])) {
+          const closeBracket = source.indexOf('>', contentStart)
+          const newline = source.indexOf('\n', contentStart)
           if (closeBracket !== -1 && (newline === -1 || closeBracket < newline)) {
             contentStart = closeBracket + 1
           }
@@ -231,7 +245,6 @@ window.__ModuleLoader__.load({
       if (tag === 'think' || tag === 'thinking' || tag === 'thought' || tag === 'thoughts') return t('think')
       if (tag.indexOf('final') === 0) return t('final_summary')
       if (tag === 'assessment') return t('assessment')
-      if (tag === 'analysis') return t('analysis')
       return t('summary')
     }
 
